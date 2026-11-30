@@ -1,4 +1,4 @@
-#import "../X11DockManagerPrivate.h"
+#import "X11DockManagerPrivate.h"
 #include <assert.h>
 
 /* A geometry-only view keeps these tests independent of the GUI backend. */

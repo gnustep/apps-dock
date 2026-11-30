@@ -90,8 +90,19 @@ static Window WindowProperty(Display *display, Window window, Atom property)
 
 - (BOOL) windowHasGNUstepMiniWindowStyle: (Window)window
 {
-  return [self windowHasGNUstepStyleMask:DockNSMiniWindowMask
-                                  window:window];
+  XWindowAttributes attr;
+
+  if (![self windowHasGNUstepStyleMask:DockNSMiniWindowMask window:window])
+    return NO;
+
+  /* NSNonactivatingPanelMask shares this bit with NSMiniWindowMask. */
+  [self clearX11Error];
+  if (!XGetWindowAttributes((Display *)_display, window, &attr) ||
+      [self x11ErrorOccurred])
+    return NO;
+
+  return (attr.width == 48 && attr.height == 48) ||
+    (attr.width == 64 && attr.height == 64);
 }
 
 

@@ -1,0 +1,10 @@
+DockWM development news
+=======================
+
+See ../CHANGELOG.md for dated development history and ../README.md for
+current behavior and regression notes. CHANGELOG.md states the revision
+range it covers; it is not a list of numbered releases.
+
+The user manual in DockWM.texi describes application launching, dockapps,
+minimized windows, icon-manager preferences, and the Recycler. Developer
+notes are in Architecture.md and Testing.md.

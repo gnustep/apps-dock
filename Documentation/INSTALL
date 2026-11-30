@@ -1,0 +1,54 @@
+Building and installing DockWM
+=============================
+
+Requirements
+------------
+
+Use a configured GNUstep development environment with GNUstep Make, Base,
+GUI, an Objective-C compiler and runtime, and an installed GUI backend.
+The X11 integration requires X11 and Xext development headers and libraries.
+The application GNUmakefile discovers their flags through pkg-config.
+GNU make and pkg-config must be available on PATH.
+
+Load your installation's GNUstep.sh if the environment is not already set
+up. Use gnustep-config --variable=GNUSTEP_MAKEFILES to inspect the active
+Make installation; do not mix headers and libraries from different setups.
+
+Build and run
+-------------
+
+From the repository root:
+
+    make
+    ./DockWM.app/DockWM
+
+Run in an X11 desktop session with DISPLAY set to the intended display.
+DockWM integrates with the existing window manager, including Window Maker,
+to activate and restore windows and reserve dock space.
+
+To install the application into the configured GNUstep application location:
+
+    make install
+
+Installation is optional for running the local build. Choose an installation
+domain and permissions appropriate to your GNUstep setup.
+
+Documentation
+-------------
+
+Texinfo's makeinfo builds the Info and HTML manual. GNUstep's full
+documentation target also attempts PDF generation with texi2pdf, which needs
+a TeX installation supporting Texinfo:
+
+    make -C Documentation
+
+See Documentation/README.md for individual conversion commands and output
+locations. Documentation is built separately from the application.
+
+Regression checks
+-----------------
+
+See Documentation/Testing.md. The shell runners build the application and
+compile their test programs. Many require clang, Xvfb, xvfb-run, and a GNUstep
+GUI backend; desktop integration tests also require Window Maker and X11
+inspection or input tools.

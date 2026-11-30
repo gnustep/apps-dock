@@ -1,4 +1,4 @@
-#import "../X11DockManagerPrivate.h"
+#import "X11DockManagerPrivate.h"
 #include <assert.h>
 
 @interface TestManager : X11DockManager
@@ -62,18 +62,18 @@ int main(void)
   [manager unmapIconWindow:mini];
   assert(mapped(d, mini));
 
-  /* Every miniwindow size, including mixed styles, honors the preference. */
+  /* Larger nonactivating panels must remain mapped. */
   Window large = makeWindow(d, root, DockNSMiniWindowMask, 96);
   Window mixed = makeWindow(d, root, DockNSMiniWindowMask | DockNSIconWindowMask, 64);
   [manager handlePossiblyNewWindow:large];
   [manager handlePossiblyNewWindow:mixed];
-  assert(![manager windowLooksManageable:large]);
+  assert([manager windowLooksManageable:large]);
   assert(![manager windowLooksManageable:mixed]);
   assert(mapped(d, large) && mapped(d, mixed));
 
-  /* Style attributes, never dimensions, determine suppression on every path. */
+  /* The shared miniwindow/panel bit also requires small icon dimensions. */
   [manager setHidesMiniwindows:YES];
-  assert(!mapped(d, large));
+  assert(mapped(d, large));
   unsigned long styles[] = {0, DockNSIconWindowMask, DockNSMiniWindowMask};
   int sizes[][2] = {{5, 5}, {47, 47}, {48, 48}, {49, 49}, {63, 63},
                     {64, 64}, {65, 65}, {96, 96}, {48, 64}, {64, 48},
@@ -84,7 +84,10 @@ int main(void)
       {
         Window w = makeWindow(d, root, styles[i], sizes[j][0]);
         XResizeWindow(d, w, sizes[j][0], sizes[j][1]);
-        BOOL shouldHide = styles[i] != 0;
+        BOOL small = (sizes[j][0] == 48 && sizes[j][1] == 48) ||
+          (sizes[j][0] == 64 && sizes[j][1] == 64);
+        BOOL shouldHide = styles[i] == DockNSIconWindowMask ||
+          (styles[i] == DockNSMiniWindowMask && small);
         [manager handlePossiblyNewWindow:w];
         assert(mapped(d, w) == !shouldHide);
         XMapWindow(d, w);

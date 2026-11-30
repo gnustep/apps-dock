@@ -3,12 +3,18 @@
 DockWM is a small GNUstep/AppKit dock-style window manager shell inspired by
 WindowMaker.
 
+See [Documentation](Documentation/README.md) for the user manual,
+installation instructions, architecture notes, and regression test guide.
+
 It supports two inputs:
 
 - Dropping application bundles or executable paths from GNUstep tools such as
   apps-gworkspace onto the dock.
 - Discovering small X11 top-level windows, including common WindowMaker
   dockapps, and reparenting them into an X11 dock host.
+
+Application source and header files are in `Source/`; regression tests are
+in `Tests/`. Build from the repository root.
 
 ## Build
 
@@ -78,8 +84,10 @@ known-window updates, destruction during a scan, and discovery of new clients
 while a sweep is active.
 
 Icon suppression uses the `_GNUSTEP_WM_ATTR` application-icon and miniwindow
-style bits, regardless of window dimensions. Miniwindow unmapping respects the
-miniwindow preference. Window Maker application tiles are identified by the
+style bits. Application icons are suppressed regardless of dimensions.
+Miniwindows must also be 48×48 or 64×64, since nonactivating panels share their
+style bit. Miniwindow unmapping respects the miniwindow preference.
+Window Maker application tiles are identified by the
 `_WINDOWMAKER_APP_ICON` property (type `WINDOW`, one owning client window ID),
 published by the companion gs-wmaker change. When that property is absent,
 DockWM falls back to a validated Window Maker noticeboard plus an anonymous

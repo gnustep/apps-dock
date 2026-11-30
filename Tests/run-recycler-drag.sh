@@ -21,8 +21,8 @@ cleanup()
   rm -rf "$build_dir"
 }
 trap cleanup EXIT
-objects=$(find obj/DockWM.obj -name '*.o' ! -name main.m.o)
-clang $(gnustep-config --objc-flags) Tests/RecyclerDrag.m $objects \
+objects=$(find obj/DockWM.obj/Source -name '*.o' ! -name main.m.o)
+clang $(gnustep-config --objc-flags) -ISource Tests/RecyclerDrag.m $objects \
   -o "$build_dir/recycler-drag" $(gnustep-config --gui-libs) -lX11 -lXext
 wmaker --static --no-dock --no-clip --no-autolaunch --no-drawer \
   --dont-restore >"$build_dir/wmaker.log" 2>&1 &

@@ -1,0 +1,225 @@
+\input texinfo
+@setfilename DockWM.info
+@settitle DockWM User Manual
+@documentencoding UTF-8
+
+@copying
+Copyright @copyright{} 2026 Gregory Casamento
+<greg.casamento@@gmail.com>.
+
+This manual is distributed under the GNU General Public License,
+version 3 or later. See LICENSE in the source distribution.
+@end copying
+
+@dircategory GNUstep
+@direntry
+* DockWM: (DockWM). GNUstep application dock and X11 dockapp host.
+@end direntry
+
+@titlepage
+@title DockWM User Manual
+@author Gregory Casamento
+@page
+@insertcopying
+@end titlepage
+
+@contents
+
+@node Top
+@top DockWM
+
+DockWM is a GNUstep/AppKit dock inspired by Window Maker. It combines
+application launchers, running applications, minimized windows, a Recycler,
+and an X11 dockapp host. It works alongside the desktop window manager.
+
+@menu
+* Getting Started:: Building and launching the dock.
+* Applications:: Adding, launching, hiding, and restoring applications.
+* Appearance:: Placement, icon windows, animation, and gaps.
+* Icon Manager:: Global preferences and application overrides.
+* Dockapps:: Embedded X11 clients and icon suppression.
+* Recycler:: Moving files to the trash.
+* Troubleshooting:: Common issues and regression checks.
+@end menu
+
+@node Getting Started
+@chapter Getting Started
+
+Build in a configured GNUstep environment with Base, GUI, a GUI backend,
+and X11/Xext development libraries. The build uses @command{pkg-config}
+to obtain X11 compiler and linker flags. From the repository root:
+
+@example
+make
+./DockWM.app/DockWM
+@end example
+
+Run in an X11 session with @env{DISPLAY} set. The dock remains visible
+across workspaces. Open @strong{Settings...} from the dock menu to adjust
+its placement and behavior. Choose @strong{Quit} to exit DockWM.
+See @file{Documentation/INSTALL} for installation requirements.
+
+@node Applications
+@chapter Applications
+
+Drag an application bundle or executable from a file viewer such as
+GWorkspace onto the dock. Drag icons within the dock to reorder them.
+DockWM saves pinned entries and their application settings across restarts.
+It also discovers running applications.
+
+Double-click an application to launch it or restore it if it is running.
+The single-click activation preference uses the same behavior.
+The application's context menu provides @strong{Restore}; when several
+minimized windows are known, its submenu lists individual window titles
+and @strong{Restore All}. Double-clicking restores all known minimized
+windows for the application.
+
+@section Visibility and startup
+
+@strong{Keep In Dock} is enabled by default. Turning it off immediately
+removes the application, even when it is running, and prevents discovery
+or icon updates from adding it again. This does not quit the application.
+Drag the application onto the dock again to enable it.
+
+@strong{Open At Login} is a separate preference. DockWM maintains its
+startup application list independently of whether an application is kept
+in the dock. Application settings also support launch arguments.
+
+@section Missing applications
+
+A pinned application that is moved or removed normally leaves a question
+mark in its saved position. Its tooltip identifies the missing application;
+launch arguments and behavior settings are retained. DockWM checks for
+changes every 15 seconds and restores the icon when the path is available.
+Disable @strong{Keep placeholders for missing applications} in
+@strong{Settings / Behavior} to remove missing entries instead.
+
+@section Minimized windows
+
+Minimized windows have their own section between unpinned applications
+and the Recycler. Each entry restores only its associated window. Pinned
+application icons stay in place. A minimized entry disappears when its
+window is restored or closed.
+
+Entries use cached window previews fitted proportionally into a transparent
+48 by 48 image. When no preview is available, including some windows already
+minimized at startup, the application icon is used instead.
+
+Closing an application's window does not necessarily end its process.
+DockWM checks application exits every half second and retains the running
+state while the process remains alive.
+
+@node Appearance
+@chapter Appearance
+
+Settings control dock placement, scale, running indicators, hover
+magnification, tooltips, and bounce animations. Top and bottom placements
+are horizontal; side placements are vertical.
+
+Icons use separate shaped, non-focusable windows. The desktop remains
+visible around them without a compositor. State dots remain stationary
+while icons bounce. Tooltips appear toward the interior of the screen;
+dots, separators, and tooltips pass pointer input through.
+
+Enable @strong{Appearance / Use common_Tile} to draw a tile behind each
+icon. The surrounding dock remains transparent.
+
+Enable @strong{Settings / Dock / Allow gaps (NeXT style)} to permit empty
+tile-sized slots. In @strong{Applications}, select a pinned application
+and enable @strong{Gap before app}. Turning gaps off compacts the dock
+without erasing the saved positions. Gaps work in both orientations.
+
+@node Icon Manager
+@chapter Icon Manager
+
+DockWM receives GNUstep icon-manager updates, including application icons
+and badges. At startup it writes @code{GSUseIconManager} to the GNUstep
+global defaults domain. This defaults to enabled.
+
+Use @strong{Settings / Behavior / Use icon manager for all applications}
+to change the global choice. In @strong{Settings / Applications / Icon
+manager}, each application can use the global setting or an explicit
+@strong{On} or @strong{Off} override. Choosing @strong{Use global setting}
+removes that application's override. Other application defaults are
+preserved. Restart affected applications to update their connections.
+
+Disabling icon-manager updates does not stop process tracking or an
+embedded dockapp's own drawing. DockWM rejects updates when disabled,
+including direct requests from applications that bypass preference checks.
+
+The latest icon-manager image or badge can be restored for a still-running
+application after DockWM restarts. Cached state is checked against process
+start time, executable, and boot ID to reject stale process identities.
+Stopped applications use their normal icons.
+
+X11 application icons are also cached by application path. If a cached
+image is unavailable or unreadable, normal icon lookup is used until the
+application supplies another image. GNUstep applications use bundle icons.
+
+@node Dockapps
+@chapter Dockapps and Desktop Integration
+
+DockWM hosts X11 dockapps in a companion override-redirect window.
+Discovery uses explicit @code{DockApp} class and @code{WM_HINTS}
+icon-window metadata, rather than treating every small window as a dockapp.
+
+Before launching an application, DockWM saves @code{GSSuppressAppIcon = YES}
+in its defaults domain while preserving other preferences. It also applies
+this setting to itself before creating the application object.
+
+GNUstep application-icon and miniwindow style bits identify native icon
+windows. Miniwindow suppression also checks for 48 by 48 or 64 by 64
+dimensions because other panels share the miniwindow style bit. The
+miniwindow preference controls their unmapping.
+
+For Window Maker tiles, DockWM recognizes the
+@code{_WINDOWMAKER_APP_ICON} property supplied by the companion Window Maker
+implementation. Legacy fallback detection is heuristic. See the root
+README and @file{Source/X11DockManager+WindowFiltering.m} for the detailed filters.
+
+@node Recycler
+@chapter Recycler
+
+Drag files or folders onto the Recycler to move them to the trash.
+Its context menu includes @strong{Empty Recycler}. Review the contents
+before emptying the trash. Application drops onto the application portion
+of the dock add launchers instead.
+
+@node Troubleshooting
+@chapter Troubleshooting
+
+@table @asis
+@item The application does not build
+Check that the GNUstep environment is loaded and that @command{pkg-config}
+can find @code{x11} and @code{xext}. Use a consistent set of GNUstep
+headers, libraries, runtime, and compiler.
+
+@item The dock cannot connect to the desktop
+Check @env{DISPLAY} and the installed GNUstep GUI backend. X11 integration
+requires access to the intended X server.
+
+@item An application has disappeared
+Check its @strong{Keep In Dock} setting. Dragging it back onto the dock
+enables visibility again. A question-mark placeholder instead indicates
+a missing saved path.
+
+@item Icon-manager changes are not visible
+Check the application's explicit override as well as the global setting,
+then restart the application so it reconnects with the new preference.
+
+@item A minimized window has no preview
+An application icon is the fallback when no snapshot has been captured.
+Restore the window so DockWM can capture it while visible.
+
+@item Desktop icons are duplicated or a window is incorrectly hidden
+Record the window manager and client involved. The tests described in
+@file{Documentation/Testing.md} cover miniwindow suppression, Window Maker
+markers, and preservation of unrelated overlay windows on isolated displays.
+@end table
+
+For bug reports, include reproduction steps, build diagnostics if relevant,
+the GNUstep/backend and window-manager versions, and the affected test
+output. Architecture and test documentation accompany this manual in the
+source tree.
+
+@bye

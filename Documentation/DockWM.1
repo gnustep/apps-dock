@@ -1,0 +1,36 @@
+.TH DOCKWM 1
+.SH NAME
+DockWM \- GNUstep application dock and X11 dockapp host
+.SH SYNOPSIS
+.B DockWM
+.SH DESCRIPTION
+DockWM provides application launchers, running application indicators,
+minimized-window entries, a Recycler, and an X11 host for dockapps.
+It runs alongside the desktop window manager.
+.PP
+Drag an application bundle or executable from a file viewer onto the dock
+to add it. Double-click an application to launch or restore it.
+Single-click activation can be enabled in Settings.
+.PP
+Application context menus provide Keep In Dock, Open At Login, and Restore.
+Disabling Keep In Dock hides the application without quitting it.
+Drag it onto the dock again to restore its visibility.
+.SH SETTINGS
+Open Settings from the dock menu to configure placement, appearance,
+activation, missing-application placeholders, and icon-manager behavior.
+Icon-manager changes may require restarting affected applications.
+.SH ENVIRONMENT
+.TP
+.B DISPLAY
+The X11 display used for desktop integration and dockapp hosting.
+.SH FILES
+Preferences and pinned applications are stored through GNUstep defaults.
+DockWM also writes application icon-suppression preferences and global or
+per-application icon-manager preferences.
+.SH SEE ALSO
+The DockWM Texinfo manual and Documentation/INSTALL in the source tree.
+.SH AUTHORS
+Gregory Casamento <greg.casamento@gmail.com>.
+.SH COPYRIGHT
+Distributed under the GNU General Public License, version 3 or later.
+See LICENSE in the source tree.

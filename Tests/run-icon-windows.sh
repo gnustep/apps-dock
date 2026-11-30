@@ -23,8 +23,8 @@ fi
 make
 build_dir=$(mktemp -d /tmp/dock-icon-windows.XXXXXX)
 trap 'rm -rf "$build_dir"' EXIT
-objects=$(find obj/DockWM.obj -name '*.o' ! -name main.m.o)
-clang $(gnustep-config --objc-flags) Tests/IconWindows.m $objects \
+objects=$(find obj/DockWM.obj/Source -name '*.o' ! -name main.m.o)
+clang $(gnustep-config --objc-flags) -ISource Tests/IconWindows.m $objects \
   -o "$build_dir/icon-windows" $(gnustep-config --gui-libs) -lX11 -lXext -lXtst
 xvfb-run -a "$build_dir/icon-windows"
 # Repeat with a reparenting window manager; bare Xvfb cannot cover WM restacks.

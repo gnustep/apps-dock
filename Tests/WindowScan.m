@@ -1,4 +1,4 @@
-#import "../X11DockManagerPrivate.h"
+#import "X11DockManagerPrivate.h"
 #include <assert.h>
 
 @interface ScanManager : X11DockManager

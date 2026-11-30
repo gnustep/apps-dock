@@ -3,50 +3,50 @@ include $(GNUSTEP_MAKEFILES)/common.make
 APP_NAME = DockWM
 
 DockWM_OBJC_FILES = \
-main.m \
-AppController.m \
-AppController+Applications.m \
-AppController+DockViewDelegate.m \
-AppController+Icons.m \
-AppController+Launching.m \
-AppController+Layout.m \
-AppController+Preferences.m \
-AppController+Recycler.m \
-AppController+Scanning.m \
-AppController+Settings.m \
-AppController+X11Delegate.m \
-SettingsController+Panel.m \
-SettingsController+Applications.m \
-SettingsController+Updates.m \
-SettingsController+Actions.m \
-SettingsController.m \
-DockPreferences.m \
-RunningApplicationScanner.m \
-RecyclerController.m \
-DockApplicationStore.m \
-ApplicationIconManager.m \
-DockView+IconWindows.m \
-DockView+Wiggle.m \
-DockView+Layout.m \
-DockView+Menus.m \
-DockView+Tooltip.m \
-DockView+Pasteboard.m \
-DockView+Drawing.m \
-DockView+Dragging.m \
-DockView+Mouse.m \
-DockView.m \
-DockItem+Icons.m \
-DockItem+Factory.m \
-DockItem.m \
-X11DockManager+Events.m \
-X11DockManager+Images.m \
-X11DockManager+WindowMetadata.m \
-X11DockManager+WindowFiltering.m \
-X11DockManager+DockApps.m \
-X11DockManager+IconManager.m \
-X11DockManager+Layout.m \
-X11DockManager+Activation.m \
-X11DockManager.m
+Source/main.m \
+Source/AppController.m \
+Source/AppController+Applications.m \
+Source/AppController+DockViewDelegate.m \
+Source/AppController+Icons.m \
+Source/AppController+Launching.m \
+Source/AppController+Layout.m \
+Source/AppController+Preferences.m \
+Source/AppController+Recycler.m \
+Source/AppController+Scanning.m \
+Source/AppController+Settings.m \
+Source/AppController+X11Delegate.m \
+Source/SettingsController+Panel.m \
+Source/SettingsController+Applications.m \
+Source/SettingsController+Updates.m \
+Source/SettingsController+Actions.m \
+Source/SettingsController.m \
+Source/DockPreferences.m \
+Source/RunningApplicationScanner.m \
+Source/RecyclerController.m \
+Source/DockApplicationStore.m \
+Source/ApplicationIconManager.m \
+Source/DockView+IconWindows.m \
+Source/DockView+Wiggle.m \
+Source/DockView+Layout.m \
+Source/DockView+Menus.m \
+Source/DockView+Tooltip.m \
+Source/DockView+Pasteboard.m \
+Source/DockView+Drawing.m \
+Source/DockView+Dragging.m \
+Source/DockView+Mouse.m \
+Source/DockView.m \
+Source/DockItem+Icons.m \
+Source/DockItem+Factory.m \
+Source/DockItem.m \
+Source/X11DockManager+Events.m \
+Source/X11DockManager+Images.m \
+Source/X11DockManager+WindowMetadata.m \
+Source/X11DockManager+WindowFiltering.m \
+Source/X11DockManager+DockApps.m \
+Source/X11DockManager+IconManager.m \
+Source/X11DockManager+Layout.m \
+Source/X11DockManager+Activation.m \
+Source/X11DockManager.m
 
 DockWM_APPLICATION_ICON = DockWM.tiff
 
