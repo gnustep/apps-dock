@@ -336,6 +336,35 @@ int main(void)
   [NSObject cancelPreviousPerformRequestsWithTarget:manager];
   RELEASE(manager);
 
+  /* Leave the pointer over the icon throughout a complete bounce. */
+  [view setMagnifiesHoveredIcons:YES];
+  XTestFakeMotionEvent(display, DefaultScreen(display), screenX, screenY,
+                       CurrentTime);
+  XFlush(display);
+  PumpEvents();
+  [view showNameForIndex:0];
+  PumpEvents();
+  XSync((Display *)[GSCurrentServer() serverDevice], False);
+  XImage *beforeBounce = XGetImage(display, DefaultRootWindow(display),
+    screenX - 32, screenY - 80, 64, 112, AllPlanes, ZPixmap);
+  [view startWiggleForItem:a];
+  NSDate *bounceDeadline = [NSDate dateWithTimeIntervalSinceNow:1.2];
+  while ([bounceDeadline timeIntervalSinceNow] > 0) PumpEvents();
+  [view showNameForIndex:0];
+  PumpEvents();
+  XSync((Display *)[GSCurrentServer() serverDevice], False);
+  XImage *afterBounce = XGetImage(display, DefaultRootWindow(display),
+    screenX - 32, screenY - 80, 64, 112, AllPlanes, ZPixmap);
+  NSCAssert(beforeBounce && afterBounce, @"Capture bounce path");
+  for (int y = 0; y < 112; y++)
+    for (int x = 0; x < 64; x++)
+      NSCAssert(XGetPixel(beforeBounce, x, y) == XGetPixel(afterBounce, x, y),
+                @"Bounce leaves no pixels behind with a stationary pointer");
+  XDestroyImage(beforeBounce);
+  XDestroyImage(afterBounce);
+  [view hideTooltip];
+  [view setMagnifiesHoveredIcons:NO];
+
   NSRect rest = [first frame];
   NSRect other = [second frame];
   for (NSWindow *child in [dock childWindows]) [child displayIfNeeded];
@@ -349,6 +378,10 @@ int main(void)
   NSCAssert([view iconRenderCount] == rendersBeforeBounce,
             @"Animation moves buffered windows without repainting icons");
   [view advanceBounce:0.275];
+  XGetWindowAttributes(display, (Window)[first windowRef], &attributes);
+  NSCAssert(attributes.y == DisplayHeight(display, DefaultScreen(display)) -
+              (int)NSMaxY([first frame]),
+            @"Each bounce frame reaches X11 without waiting for pointer input");
   NSCAssert(NSMinY([first frame]) > NSMinY(rest) + 30, @"Icon physically rises");
   NSCAssert(NSEqualRects(indicatorRest, [indicator frame]),
             @"Running indicator stays stationary during bounce");

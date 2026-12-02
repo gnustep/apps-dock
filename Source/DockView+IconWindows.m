@@ -431,6 +431,9 @@ static NSWindow *NewIconWindow(DockView *dock, DockItem *item, NSInteger kind)
                                  : _recyclerWiggleStartTime;
       [self positionIconWindow:window inCell:cell bounceStart:start time:now];
     }
+  /* Timer-driven moves must reach X11 even while the pointer is still.
+   * setFrame:display:NO queues native requests without flushing them. */
+  XFlush((Display *)[GSServerForWindow([self window]) serverDevice]);
 }
 
 - (void) syncIconWindows
