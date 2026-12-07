@@ -21,6 +21,12 @@ enum
 
 @interface DockPreferences : NSObject
 
++ (NSArray *) dockIconNames;
++ (NSString *) titleForDockIcon: (NSString *)name;
++ (NSImage *) imageForDockIcon: (NSString *)name;
+- (NSString *) savedDockIconName;
+- (void) saveDockIconName: (NSString *)name;
+
 + (CGFloat) dockCellSize;
 + (CGFloat) padForCellSizeMode: (NSInteger)mode;
 + (CGFloat) gapForCellSizeMode: (NSInteger)mode;

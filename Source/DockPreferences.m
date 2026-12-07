@@ -34,6 +34,107 @@ static NSString *DockScaleDefaultsKey = @"DockScale";
 
 @implementation DockPreferences
 
++ (NSArray *) dockIconNames
+{
+  return [NSArray arrayWithObjects:@"GNUstep_circle.png", @"DockWM.tiff",
+    @"GNUstep.tiff", @"gnustep_whale.png", @"Recycler.GNUstep.xpm",
+    @"IsometricCube", @"BlackIsometricCube", nil];
+}
+
++ (NSString *) titleForDockIcon: (NSString *)name
+{
+  NSArray *titles = [NSArray arrayWithObjects:@"GNUstep Circle", @"DockWM",
+    @"GNUstep", @"GNUstep Whale", @"Recycler", @"Isometric Cube",
+    @"Black Isometric Cube", nil];
+  NSUInteger index = [[self dockIconNames] indexOfObject:name];
+
+  return index == NSNotFound ? @"GNUstep Circle" : [titles objectAtIndex:index];
+}
+
++ (NSImage *) imageForDockIcon: (NSString *)name
+{
+  NSImage *image;
+  NSString *path;
+
+  if ([name isEqual:@"IsometricCube"] || [name isEqual:@"BlackIsometricCube"])
+    {
+      /* Three rhombi form an isometric cube, drawn at double tile size. */
+      NSPoint vertices[3][4] = {
+        {{64, 120}, {112, 92}, {64, 64}, {16, 92}},
+        {{16, 92}, {64, 64}, {64, 8}, {16, 36}},
+        {{64, 64}, {112, 92}, {112, 36}, {64, 8}}
+      };
+      CGFloat shades[3][3] = {
+        {0.78, 0.88, 0.98}, {0.32, 0.55, 0.78}, {0.18, 0.36, 0.58}
+      };
+      CGFloat blackShades[3] = {0.22, 0.10, 0.03};
+      BOOL blackCube = [name isEqual:@"BlackIsometricCube"];
+      NSUInteger face, corner;
+
+      image = AUTORELEASE([[NSImage alloc] initWithSize:NSMakeSize(128, 128)]);
+      [image lockFocus];
+      for (face = 0; face < 3; face++)
+        {
+          NSBezierPath *shape = [NSBezierPath bezierPath];
+
+          [shape moveToPoint:vertices[face][0]];
+          for (corner = 1; corner < 4; corner++)
+            {
+              [shape lineToPoint:vertices[face][corner]];
+            }
+          [shape closePath];
+          if (blackCube)
+            {
+              [[NSColor colorWithCalibratedWhite:blackShades[face]
+                alpha:1.0] set];
+            }
+          else
+            {
+              [[NSColor colorWithCalibratedRed:shades[face][0]
+                green:shades[face][1] blue:shades[face][2] alpha:1.0] set];
+            }
+          [shape fill];
+          [[NSColor colorWithCalibratedWhite:(blackCube ? 0.0 : 0.12)
+            alpha:1.0] set];
+          [shape setLineWidth:2.0];
+          [shape stroke];
+        }
+      [image unlockFocus];
+      return image;
+    }
+  if (![[self dockIconNames] containsObject:name])
+    {
+      name = @"GNUstep_circle.png";
+    }
+  path = [[NSBundle mainBundle]
+    pathForResource:[name stringByDeletingPathExtension]
+             ofType:[name pathExtension]];
+  image = path ? AUTORELEASE([[NSImage alloc]
+    initWithContentsOfFile:path]) : nil;
+  if (!image && ![name isEqual:@"GNUstep_circle.png"])
+    {
+      return [self imageForDockIcon:@"GNUstep_circle.png"];
+    }
+  return image;
+}
+
+- (NSString *) savedDockIconName
+{
+  id name = [[NSUserDefaults standardUserDefaults] objectForKey:@"DockIconName"];
+
+  return [[DockPreferences dockIconNames] containsObject:name]
+    ? name : @"GNUstep_circle.png";
+}
+
+- (void) saveDockIconName: (NSString *)name
+{
+  if ([[DockPreferences dockIconNames] containsObject:name])
+    {
+      [[NSUserDefaults standardUserDefaults] setObject:name
+                                               forKey:@"DockIconName"];
+    }
+}
+
 + (CGFloat) dockCellSize
 {
   return DockCell;

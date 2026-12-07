@@ -107,8 +107,18 @@ static int X11DockManagerHandleError(Display *display, XErrorEvent *event)
     }
   if (_display)
     {
+      NSEnumerator *modes = [[NSArray arrayWithObjects:NSDefaultRunLoopMode,
+        NSModalPanelRunLoopMode, NSEventTrackingRunLoopMode, nil]
+        objectEnumerator];
+      NSString *mode;
+
+      while ((mode = [modes nextObject]) != nil)
+        [_eventRunLoop removeEvent:
+          (void *)(intptr_t)ConnectionNumber((Display *)_display)
+          type:ET_RDESC forMode:mode all:YES];
       XCloseDisplay((Display *)_display);
     }
+  DESTROY(_eventRunLoop);
   DESTROY(_iconWindowsByProcessID);
   DESTROY(_iconImageDataByProcessID);
   DESTROY(_dockedWindowFrames);
@@ -176,6 +186,15 @@ static int X11DockManagerHandleError(Display *display, XErrorEvent *event)
   XSelectInput(display, root, SubstructureNotifyMask | PropertyChangeMask);
   [self updateHostWindowShape];
   [self registerIconManager];
+  /* Restacking must not wait for the half-second maintenance timer. */
+  _eventRunLoop = RETAIN([NSRunLoop currentRunLoop]);
+  NSEnumerator *modes = [[NSArray arrayWithObjects:NSDefaultRunLoopMode,
+    NSModalPanelRunLoopMode, NSEventTrackingRunLoopMode, nil] objectEnumerator];
+  NSString *mode;
+
+  while ((mode = [modes nextObject]) != nil)
+    [_eventRunLoop addEvent:(void *)(intptr_t)ConnectionNumber(display)
+      type:ET_RDESC watcher:(id<RunLoopEvents>)self forMode:mode];
   return YES;
 }
 

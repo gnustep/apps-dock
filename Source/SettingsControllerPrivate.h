@@ -63,6 +63,7 @@ SettingsClampedWindowAlpha(CGFloat alpha)
 - (void) closePanel: (id)sender;
 - (BOOL) windowShouldClose: (id)sender;
 - (void) windowWillClose: (NSNotification *)notification;
+- (void) dockIconChanged: (id)sender;
 - (void) placementChanged: (id)sender;
 - (void) backgroundColorChanged: (id)sender;
 - (void) transparencyChanged: (id)sender;

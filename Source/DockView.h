@@ -107,6 +107,7 @@ typedef enum
 }
 
 - (void) setDelegate: (id)delegate;
+- (void) setDockIcon: (NSImage *)icon;
 - (void) setItems: (NSArray *)items;
 - (void) setMinimizedItemCount: (NSUInteger)count;
 - (void) setPinnedItemCount: (NSUInteger)count;

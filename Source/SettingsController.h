@@ -25,6 +25,10 @@
 @class SettingsController;
 
 @protocol SettingsControllerDelegate
+
+- (NSString *) settingsControllerDockIconName: (SettingsController *)controller;
+- (void) settingsController: (SettingsController *)controller
+     didChangeDockIconName: (NSString *)name;
 - (DockPlacement) settingsControllerDockPlacement: (SettingsController *)controller;
 - (NSString *) settingsControllerCurrentDockCellSizeTitle: (SettingsController *)controller;
 - (NSInteger) settingsControllerDockCellSizeMode: (SettingsController *)controller;
@@ -138,6 +142,7 @@ didChangeItemWigglesOnAttentionRequest: (BOOL)wiggles
   id<SettingsControllerDelegate> _delegate;
   NSPanel *_panel;
   NSPopUpButton *_placementPopup;
+  NSPopUpButton *_dockIconPopup;
   NSColorWell *_backgroundColorWell;
   NSTextField *_transparencyLabel;
   NSSlider *_transparencySlider;

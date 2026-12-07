@@ -59,6 +59,7 @@ typedef enum
   id _delegate;
   DockView *_dockView;
   void *_display;
+  NSRunLoop *_eventRunLoop;
   unsigned long _hostWindow;
   NSRect _hostWindowFrame;
   NSMutableSet *_knownWindows;

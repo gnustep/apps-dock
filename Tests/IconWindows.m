@@ -26,9 +26,18 @@ static Window RootAncestor(Display *display, Window window)
 }
 
 @interface StackingManager : X11DockManager
+
+- (void) bufferEvents;
+
 @end
 
 @implementation StackingManager
+
+- (void) bufferEvents
+{
+  XSync((Display *)_display, False);
+}
+
 - (void) registerIconManager {}
 
 - (void) scanForDockApps {}
@@ -297,6 +306,31 @@ int main(void)
   [manager processPendingEvents];
   AssertIconAboveDock(display, first, dock);
   AssertIconAboveDock(display, second, dock);
+  /* No maintenance timer is installed yet. Native events must wake each
+   * UI loop promptly, both from the socket and from Xlib's buffered queue. */
+  NSEnumerator *modes = [[NSArray arrayWithObjects:NSDefaultRunLoopMode,
+    NSModalPanelRunLoopMode, NSEventTrackingRunLoopMode, nil] objectEnumerator];
+  NSString *mode;
+
+  while ((mode = [modes nextObject]) != nil)
+    for (int buffered = 0; buffered < 2; buffered++)
+      {
+        XLowerWindow(display, (Window)[first windowRef]);
+        XLowerWindow(display, (Window)[second windowRef]);
+        XSync(display, False);
+        if (buffered)
+          [manager bufferEvents];
+        NSDate *repairDeadline = [NSDate dateWithTimeIntervalSinceNow:0.15];
+        do
+          {
+            [[NSRunLoop currentRunLoop] runMode:mode
+              beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.005]];
+          }
+        while (!IconAboveDock(display, first, dock) &&
+               [repairDeadline timeIntervalSinceNow] > 0);
+        AssertIconAboveDock(display, first, dock);
+        AssertIconAboveDock(display, second, dock);
+      }
   /* Once repaired, another check must not produce configure events. */
   XSync(display, False);
   XSelectInput(display, DefaultRootWindow(display), SubstructureNotifyMask);

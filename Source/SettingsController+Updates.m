@@ -75,6 +75,10 @@
       return;
     }
 
+  [_dockIconPopup selectItemAtIndex:[_dockIconPopup
+    indexOfItemWithRepresentedObject:
+      [_delegate settingsControllerDockIconName:self]]];
+
   items = [_delegate settingsControllerDockItems:self];
   selectedIndex = [self selectedApplicationIndex];
   if (selectedIndex != NSNotFound)

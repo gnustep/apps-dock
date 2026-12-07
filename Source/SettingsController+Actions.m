@@ -21,6 +21,12 @@
 
 @implementation SettingsController (Actions)
 
+- (void) dockIconChanged: (id)sender
+{
+  [_delegate settingsController:self didChangeDockIconName:
+    [[_dockIconPopup selectedItem] representedObject]];
+}
+
 - (void) closePanel: (id)sender
 {
   [[NSUserDefaults standardUserDefaults] synchronize];

@@ -112,6 +112,12 @@ state while the process remains alive.
 @node Appearance
 @chapter Appearance
 
+Choose @strong{Settings / Appearance / DockWM Icon} to change DockWM's
+own tile on the dock. The menu previews the bundled GNUstep Circle,
+DockWM, GNUstep, GNUstep Whale, and Recycler images, plus blue and black
+isometric cubes. Changes apply immediately and are saved across restarts. GNUstep
+Circle remains the default.
+
 Settings control dock placement, scale, running indicators, hover
 magnification, tooltips, and bounce animations. Top and bottom placements
 are horizontal; side placements are vertical.

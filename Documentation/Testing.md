@@ -65,3 +65,10 @@ makeinfo --html --output=DockWM DockWM.texi
 
 Check relative Markdown links and ensure any referenced test scripts still
 exist. No application regression run is needed for prose-only edits.
+
+## DockWM icon selection
+
+Run `sh Tests/run-dock-icon-selection.sh` to check all bundled icon choices
+and both isometric cubes under Xvfb. It checks previews, immediate tile updates,
+settings reopening, saved defaults, and loading the selected icon into a new
+view. The test uses an isolated defaults database and a temporary app bundle.

@@ -21,6 +21,21 @@
 
 @implementation X11DockManager (Events)
 
+- (BOOL) runLoopShouldBlock: (BOOL *)trigger
+{
+  /* Xlib queries can consume socket input into their own event queue. */
+  *trigger = _display && XPending((Display *)_display) > 0;
+  return !*trigger;
+}
+
+- (void) receivedEvent: (void *)data
+                 type: (RunLoopEventType)type
+                extra: (void *)extra
+              forMode: (NSString *)mode
+{
+  [self processPendingEvents];
+}
+
 - (void) processPendingEvents
 {
   Display *display = (Display *)_display;

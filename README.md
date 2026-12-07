@@ -225,7 +225,9 @@ restacking hides mapped icons behind the dock and ensuring repairs do not
 generate a repeating configure-event loop.
 Native event processing also continues during modal alerts and menu tracking,
 so window-manager restacks cannot leave icons covered while those loops run.
-The icon-window test checks recovery with a modal alert open.
+The X11 connection wakes these loops as soon as events arrive, rather than
+waiting for the half-second maintenance timer. The icon-window test checks
+prompt recovery in all three loop modes and with a modal alert open.
 
 Gaps can be enabled with **Settings → Dock → Allow gaps (NeXT style)**
 (off by default). In **Applications**, select a pinned app and enable

@@ -18,6 +18,7 @@
  */
 
 #import "SettingsControllerPrivate.h"
+#import "DockPreferences.h"
 
 @implementation SettingsController (Panel)
 
@@ -216,6 +217,28 @@
                     frame:NSMakeRect(18, 24, 300, 24)
                buttonType:NSSwitchButton action:@selector(allowsGapsChanged:)];
   [dockView addSubview:_allowsGapsButton];
+
+  label = [self labelWithTitle:@"DockWM Icon"
+                       frame:NSMakeRect(18, 328, 110, 20)];
+  [appearanceView addSubview:label];
+  _dockIconPopup = [[NSPopUpButton alloc]
+    initWithFrame:NSMakeRect(132, 318, 260, 40) pullsDown:NO];
+  for (i = 0; i < [[DockPreferences dockIconNames] count]; i++)
+    {
+      NSString *name = [[DockPreferences dockIconNames] objectAtIndex:i];
+      NSImage *preview = [DockPreferences imageForDockIcon:name];
+      id<NSMenuItem> item;
+
+      [_dockIconPopup addItemWithTitle:
+        [DockPreferences titleForDockIcon:name]];
+      item = [_dockIconPopup lastItem];
+      [item setRepresentedObject:name];
+      [preview setSize:NSMakeSize(28, 28)];
+      [item setImage:preview];
+    }
+  [_dockIconPopup setTarget:self];
+  [_dockIconPopup setAction:@selector(dockIconChanged:)];
+  [appearanceView addSubview:_dockIconPopup];
 
   label = [self labelWithTitle:@"Color"
 			 frame:NSMakeRect(18, 264, 110, 20)];

@@ -5,6 +5,18 @@ Changes from the first commit, `a83384c` (August 26, 2026), through
 The repository has no release tags; these entries describe development history,
 not numbered releases. Related commits on the same day are consolidated.
 
+## 2026-12-07
+
+- Add an Appearance selector for DockWM's own dock icon, with previews of
+  all bundled images and blue and black isometric cubes. Apply changes immediately
+  and preserve the selection across restarts.
+
+## 2026-12-03
+
+- Process X11 events as they arrive in normal, modal, and menu-tracking loops
+  to avoid the half-second delay restoring icons after native restacks.
+- Cover prompt stacking recovery with socket and buffered Xlib events.
+
 ## 2026-11-15
 
 - Added a separate minimized-window section between undocked applications and

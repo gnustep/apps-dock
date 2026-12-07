@@ -18,6 +18,7 @@
  */
 
 #import "DockViewPrivate.h"
+#import "DockPreferences.h"
 
 @implementation DockView
 
@@ -95,13 +96,18 @@
 
 - (NSImage *) loadGNUstepIcon
 {
-  NSString *path = [[NSBundle mainBundle] pathForResource:@"GNUstep_circle"
-                                                   ofType:@"png"];
-  NSImage *image;
+  DockPreferences *preferences =
+    AUTORELEASE([[DockPreferences alloc] init]);
 
-  image = AUTORELEASE([[NSImage alloc] initWithContentsOfFile:path]);
-  return image;
+  return [DockPreferences imageForDockIcon:[preferences savedDockIconName]];
 }
+
+- (void) setDockIcon: (NSImage *)icon
+{
+  ASSIGN(_gnustepIcon, icon);
+  [self setNeedsDisplay:YES];
+}
+
 
 - (NSImage *) loadRecyclerIcon
 {

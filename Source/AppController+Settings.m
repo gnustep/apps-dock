@@ -21,6 +21,20 @@
 
 @implementation AppController (Settings)
 
+- (NSString *) settingsControllerDockIconName: (SettingsController *)controller
+{
+  return [_preferences savedDockIconName];
+}
+
+- (void) settingsController: (SettingsController *)controller
+     didChangeDockIconName: (NSString *)name
+{
+  [_preferences saveDockIconName:name];
+  [_dockView setDockIcon:
+    [DockPreferences imageForDockIcon:[_preferences savedDockIconName]]];
+}
+
+
 - (void) updateDockMenu
 {
   [_settingsController updateControls];
