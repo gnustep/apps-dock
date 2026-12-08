@@ -153,11 +153,20 @@ Minimized X11 and GNUstep windows appear in their own section between undocked
 applications and the Recycler. Each window has an entry that restores only that
 window, using the dock's single- or double-click activation preference. Pinned
 application icons stay in place. Minimized entries use a preview of the active
-window fitted proportionally into a transparent 48×48 image. Discovery also
+window fitted proportionally into a transparent 48×48 image, with a small app
+icon in the lower-right corner when available. Discovery also
 caches visible inactive windows, so they can be minimized without first being
 activated. The dock refreshes
-the active window snapshot every half second while it is visible and retains it
-when minimized. Windows without an available snapshot (including those already
+snapshots of tracked windows while they remain readable. Existing minimized
+dock entries pick up refreshed snapshots, including their application badge.
+When the window manager unmaps a minimized window (including Chrome under
+Window Maker), its pixels are unavailable and the last snapshot stays frozen.
+The sample-time slider does not enable live capture of unmapped windows.
+Use **Settings → Behavior → Sample time** to choose an interval from 1 to 60
+seconds (default: 10 seconds). Changes apply immediately and persist across
+restarts. Turn off **Refresh window previews** to keep cached snapshots static;
+the sample-time slider is disabled until refreshing is enabled again. Newly discovered visible
+windows still receive an initial snapshot. Windows without an available snapshot (including those already
 minimized when the dock starts) fall back to their application icon. Entries disappear when restored or closed, and
 section dividers follow horizontal and vertical dock placement.
 

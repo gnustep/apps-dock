@@ -151,6 +151,8 @@ int main(void)
                                     processIdentifier:123];
     NSCAssert([controller receivedUpdates] == 1,
       @"Explicit app on takes precedence over global off");
+    [testDefaults setSearchList:[NSArray arrayWithObjects:
+      [[NSProcessInfo processInfo] processName], NSGlobalDomain, nil]];
     [NSApplication sharedApplication];
     item = [DockItem applicationItemWithPath:@"/tmp/ExampleApplication.app"];
     [item setPinned:YES];
@@ -172,6 +174,44 @@ int main(void)
     [globalButton setState:NSOnState];
     [settings useIconManagerChanged:globalButton];
     NSCAssert([preferences savedUsesIconManager], @"Global control saves on");
+    {
+      NSSlider *slider = [settings valueForKey:@"windowPreviewIntervalSlider"];
+      NSButton *refresh = [settings valueForKey:@"refreshWindowPreviewsButton"];
+      NSTextField *value =
+        [settings valueForKey:@"windowPreviewIntervalValueLabel"];
+
+      NSCAssert([slider doubleValue] == 10.0, @"Default sample time is 10 s");
+      [slider setDoubleValue:23.0];
+      [settings windowPreviewIntervalChanged:slider];
+      NSCAssert([preferences savedWindowPreviewInterval] == 23.0,
+                @"Slider saves the selected sample time");
+      NSCAssert([[value stringValue] isEqual:@"23 s"],
+                @"Sample time label displays seconds");
+      {
+        NSUserDefaults *reloaded;
+
+        [testDefaults synchronize];
+        reloaded = [[NSUserDefaults alloc] initWithContentsOfFile:path];
+        [reloaded synchronize];
+        [reloaded setSearchList:[testDefaults searchList]];
+        NSCAssert([reloaded doubleForKey:@"DockWindowPreviewInterval"] == 23.0,
+                  @"Sample time survives a defaults reload");
+        RELEASE(reloaded);
+      }
+      [refresh setState:NSOffState];
+      [settings refreshWindowPreviewsChanged:refresh];
+      NSCAssert(![slider isEnabled], @"Static previews disable the slider");
+      [refresh setState:NSOnState];
+      [settings refreshWindowPreviewsChanged:refresh];
+      NSCAssert([slider isEnabled] && [slider doubleValue] == 23.0,
+                @"Re-enabling preserves the sample time");
+      [preferences saveWindowPreviewInterval:0.0];
+      NSCAssert([preferences savedWindowPreviewInterval] == 1.0,
+                @"Sample time has a positive lower bound");
+      [preferences saveWindowPreviewInterval:120.0];
+      NSCAssert([preferences savedWindowPreviewInterval] == 60.0,
+                @"Sample time has an upper bound");
+    }
     [settings closePanel:nil];
     RELEASE(settings);
     RELEASE(controller);

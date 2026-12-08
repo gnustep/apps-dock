@@ -102,8 +102,19 @@ application icons stay in place. A minimized entry disappears when its
 window is restored or closed.
 
 Entries use cached window previews fitted proportionally into a transparent
-48 by 48 image. When no preview is available, including some windows already
-minimized at startup, the application icon is used instead.
+48 by 48 image, with a small application icon in the lower-right corner when
+available. The @strong{Sample time} slider in @strong{Settings > Behavior}
+sets the snapshot interval from 1 to 60 seconds, with a default of 10 seconds.
+Changes apply immediately and are saved across restarts. The slider is disabled
+when preview refreshing is off. Existing minimized dock entries adopt new
+snapshots. Unmapped windows cannot be sampled: Chrome minimized under Window
+Maker retains its last snapshot regardless of the selected interval.
+Tracked readable windows refresh at this interval; their last snapshots
+are retained when unmapped. In Settings, Behavior, turn off
+@strong{Refresh window previews} to keep cached images static.
+Newly discovered visible windows still receive an initial snapshot.
+When no preview is available, including windows
+already minimized at startup, the application icon is used instead.
 
 Closing an application's window does not necessarily end its process.
 DockWM checks application exits every half second and retains the running

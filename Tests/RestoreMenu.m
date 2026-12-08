@@ -5,10 +5,22 @@
 @interface RestoreManager : X11DockManager
 
 - (id) initWithDisplay: (Display *)display;
+- (void) makePreviewRefreshDue;
+- (void) agePreviewBy: (NSTimeInterval)age;
 
 @end
 
 @implementation RestoreManager
+
+- (void) agePreviewBy: (NSTimeInterval)age
+{
+  _lastPreviewTime = [NSDate timeIntervalSinceReferenceDate] - age;
+}
+
+- (void) makePreviewRefreshDue
+{
+  _lastPreviewTime = 0;
+}
 
 - (id) initWithDisplay: (Display *)display
 {
@@ -114,6 +126,7 @@ static void checkWindowPreviews(Display *display, RestoreManager *manager,
   Atom active = XInternAtom(display, "_NET_ACTIVE_WINDOW", False);
   Atom stateAtom = XInternAtom(display, "WM_STATE", False);
   unsigned long states[] = {IconicState, None};
+  unsigned long appIcon[] = {1, 1, 0xffff0000};
   NSImage *preview;
   NSBitmapImageRep *rep;
   NSUInteger pixel[4];
@@ -135,6 +148,31 @@ static void checkWindowPreviews(Display *display, RestoreManager *manager,
   NSCAssert(pixel[0] == 255 && pixel[3] == 255,
             @"Window content is fitted proportionally, not replaced by an app icon");
 
+  [manager setRefreshesWindowPreviews:NO];
+  [manager makePreviewRefreshDue];
+  [manager processPendingEvents];
+  NSCAssert([manager previewForWindow:window] == preview,
+            @"Disabling refresh preserves the cached image");
+  [manager setRefreshesWindowPreviews:YES];
+  [manager processPendingEvents];
+  NSCAssert([manager previewForWindow:window] != preview,
+            @"Re-enabling refresh resumes captures");
+  preview = [manager previewForWindow:window];
+  [manager setWindowPreviewInterval:60.0];
+  [manager agePreviewBy:5.0];
+  [manager processPendingEvents];
+  NSCAssert([manager previewForWindow:window] == preview,
+            @"Long interval preserves a recent snapshot");
+  [manager setWindowPreviewInterval:1.0];
+  [manager processPendingEvents];
+  NSCAssert([manager previewForWindow:window] != preview,
+            @"Shorter interval takes effect immediately");
+  [manager setWindowPreviewInterval:10.0];
+  preview = [manager previewForWindow:window];
+
+  XChangeProperty(display, window, XInternAtom(display, "_NET_WM_ICON", False),
+                  XA_CARDINAL, 32, PropModeReplace,
+                  (unsigned char *)appIcon, 3);
   XUnmapWindow(display, window);
   XChangeProperty(display, window, stateAtom, stateAtom, 32, PropModeReplace,
                   (unsigned char *)states, 2);
@@ -142,8 +180,16 @@ static void checkWindowPreviews(Display *display, RestoreManager *manager,
   NSCAssert(![manager capturePreviewForWindow:window],
             @"Unmapped windows cannot overwrite the cached preview");
   [controller updateMinimizedItems];
-  NSCAssert([[[controller minimizedItems] objectAtIndex:0] icon] == preview,
-            @"Minimized dock entry uses its captured window preview");
+  rep = [NSBitmapImageRep imageRepWithData:
+    [[[[controller minimizedItems] objectAtIndex:0] icon] TIFFRepresentation]];
+  [rep getPixel:pixel atX:40 y:40];
+  NSCAssert(pixel[0] == 255 && pixel[1] == 0 && pixel[2] == 0,
+            @"Application icon appears in the lower-right corner");
+  [rep getPixel:pixel atX:24 y:8];
+  NSCAssert(pixel[0] == 255 && pixel[1] == 255 && pixel[2] == 255,
+            @"Badged entry preserves the window preview outside the badge");
+  NSCAssert([manager previewForWindow:window] == preview,
+            @"Badging does not replace the cached window preview");
 
   states[0] = NormalState;
   XChangeProperty(display, window, stateAtom, stateAtom, 32, PropModeReplace,
@@ -167,6 +213,63 @@ static void checkWindowPreviews(Display *display, RestoreManager *manager,
   XSync(display, False);
   [manager processPendingEvents];
   NSCAssert(![manager previewForWindow:window], @"Destroyed window preview removed");
+}
+
+/* Exercise the displayed entry, not just the manager's snapshot cache. */
+static void checkMinimizedPreviewRefresh(Display *display,
+                                        RestoreManager *manager,
+                                        RestoreController *controller)
+{
+  Window window = makeWindow(display, NormalState, 0);
+  Atom stateAtom = XInternAtom(display, "WM_STATE", False);
+  unsigned long states[] = {IconicState, None};
+  NSImage *before, *after;
+  NSBitmapImageRep *rep;
+  NSUInteger pixel[4];
+  XWindowAttributes attr;
+
+  XResizeWindow(display, window, 200, 200);
+  XMapWindow(display, window);
+  XSetWindowBackground(display, window, WhitePixel(display, 0));
+  XClearWindow(display, window);
+  XSync(display, False);
+  [manager cachePreviewForWindow:window];
+  XChangeProperty(display, window, stateAtom, stateAtom, 32, PropModeReplace,
+                  (unsigned char *)states, 2);
+  XSync(display, False);
+  [controller updateMinimizedItems];
+  before = RETAIN([[[controller minimizedItems] objectAtIndex:0] icon]);
+  NSCAssert(![controller updateMinimizedItems],
+            @"Unchanged snapshots do not rebuild dock entries");
+
+  XSetWindowBackground(display, window, BlackPixel(display, 0));
+  XClearWindow(display, window);
+  XSync(display, False);
+  [manager makePreviewRefreshDue];
+  [manager processPendingEvents];
+  NSCAssert([controller updateMinimizedItems],
+            @"New snapshot invalidates an existing minimized entry");
+  after = [[[controller minimizedItems] objectAtIndex:0] icon];
+  NSCAssert(before != after, @"Displayed minimized icon changes");
+  rep = [NSBitmapImageRep imageRepWithData:[after TIFFRepresentation]];
+  [rep getPixel:pixel atX:24 y:24];
+  NSCAssert(pixel[0] == 0 && pixel[1] == 0 && pixel[2] == 0,
+            @"Dock icon contains the newly sampled pixels");
+  RELEASE(before);
+
+  XUnmapWindow(display, window);
+  XSync(display, False);
+  [manager makePreviewRefreshDue];
+  [manager processPendingEvents];
+  NSCAssert(![controller updateMinimizedItems],
+            @"Unavailable pixels preserve the last displayed snapshot");
+  XGetWindowAttributes(display, window, &attr);
+  NSCAssert(attr.map_state == IsUnmapped,
+            @"Sampling must never restore a minimized window");
+  XDestroyWindow(display, window);
+  XSync(display, False);
+  [manager processPendingEvents];
+  [controller updateMinimizedItems];
 }
 
 /* An inactive terminal can be minimized directly from its title bar. */
@@ -293,6 +396,15 @@ int main(int argc, char **argv)
     }
   checkWindowPreviews(display, manager, controller);
   checkInactiveWindowPreview(display, manager, controller);
+  checkMinimizedPreviewRefresh(display, manager, controller);
+  if (getenv("DOCK_TEST_PREVIEWS_ONLY"))
+    {
+      RELEASE(view);
+      RELEASE(controller);
+      RELEASE(manager);
+      RELEASE(pool);
+      return 0;
+    }
   doubleClick(view, app);
   NSCAssert([controller requestedWindow] && [app state] == DockItemRunning,
             @"Double-click still launches an app that is not running");

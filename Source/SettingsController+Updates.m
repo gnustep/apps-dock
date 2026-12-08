@@ -156,6 +156,16 @@
   [_useIconManagerButton setState:
       ([_delegate settingsControllerUsesIconManager:self] ?
        NSOnState : NSOffState)];
+  [_windowPreviewIntervalSlider setDoubleValue:
+    [_delegate settingsControllerWindowPreviewInterval:self]];
+  [_windowPreviewIntervalSlider setEnabled:
+    [_delegate settingsControllerRefreshesWindowPreviews:self]];
+  [_windowPreviewIntervalValueLabel setStringValue:
+    [NSString stringWithFormat:@"%.0f s",
+      [_windowPreviewIntervalSlider doubleValue]]];
+  [_refreshWindowPreviewsButton setState:
+      ([_delegate settingsControllerRefreshesWindowPreviews:self] ?
+       NSOnState : NSOffState)];
   [_hideMiniwindowsButton setState:
       ([_delegate settingsControllerHidesMiniwindows:self] ?
        NSOnState : NSOffState)];

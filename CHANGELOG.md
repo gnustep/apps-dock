@@ -5,6 +5,15 @@ Changes from the first commit, `a83384c` (August 26, 2026), through
 The repository has no release tags; these entries describe development history,
 not numbered releases. Related commits on the same day are consolidated.
 
+## 2026-12-08
+
+- Refresh existing minimized dock entries when their source snapshot changes,
+  and sample tracked readable windows as well as the active window. Preserve
+  the last snapshot for unmapped windows; clarify this capture limitation.
+
+- Add a saved 1–60 second sample-time slider for minimized-window previews
+  in Behavior settings, with a 10 second default and immediate updates.
+
 ## 2026-12-07
 
 - Add an Appearance selector for DockWM's own dock icon, with previews of

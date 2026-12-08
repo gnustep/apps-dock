@@ -26,26 +26,50 @@
 - (BOOL) updateMinimizedItems
 {
   NSMutableArray *items = [NSMutableArray array];
+  NSMutableDictionary *sources = [NSMutableDictionary dictionary];
   for (NSDictionary *info in [_x11 minimizedWindows])
     {
       unsigned long window = [[info objectForKey:@"window"] unsignedLongValue];
+      NSNumber *key = [NSNumber numberWithUnsignedLong:window];
+      NSImage *preview = [_x11 previewForWindow:window];
       DockItem *entry = nil;
+
+      if (preview) [sources setObject:preview forKey:key];
       for (DockItem *old in _minimizedItems)
         if ([old xWindow] == window &&
-            [[old title] isEqual:[info objectForKey:@"title"]])
+            [[old title] isEqual:[info objectForKey:@"title"]] &&
+            [_minimizedPreviewSources objectForKey:key] == preview)
           { entry = old; break; }
       if (!entry)
         {
           DockItem *owner = [self applicationItemMatchingProcessIdentifier:
             [info objectForKey:@"pid"]];
-          NSImage *icon = [_x11 previewForWindow:window];
-          if (!icon) icon = [owner icon];
-          if (!icon) icon = [_x11 iconForWindow:window];
+          NSImage *icon = preview;
+          NSImage *appIcon = [owner icon];
+          if (!appIcon) appIcon = [_x11 iconForWindow:window];
+          if (icon && appIcon)
+            {
+              NSImage *badged = AUTORELEASE([[NSImage alloc]
+                initWithSize:NSMakeSize(48, 48)]);
+              [badged lockFocus];
+              [icon drawInRect:NSMakeRect(0, 0, 48, 48)
+                     fromRect:NSZeroRect operation:NSCompositeSourceOver
+                     fraction:1.0];
+              [appIcon drawInRect:NSMakeRect(32, 0, 16, 16)
+                        fromRect:NSZeroRect operation:NSCompositeSourceOver
+                        fraction:1.0];
+              [badged unlockFocus];
+              icon = badged;
+            }
+          if (!icon) icon = appIcon;
           entry = [DockItem x11ItemWithTitle:[info objectForKey:@"title"]
                                      window:window icon:icon hidden:YES];
         }
       [items addObject:entry];
     }
+  /* Compare the source snapshot, not the badged image. A new snapshot must
+   * replace an existing entry even when its window and title are unchanged. */
+  ASSIGNCOPY(_minimizedPreviewSources, sources);
   if ([_minimizedItems isEqualToArray:items]) return NO;
   ASSIGNCOPY(_minimizedItems, items);
   return YES;

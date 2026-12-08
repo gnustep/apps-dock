@@ -21,6 +21,17 @@
 
 @implementation X11DockManager (Images)
 
+/* Refresh tracked clients as well as the active window. Some window managers
+ * keep iconic clients viewable; others unmap them, leaving only our snapshot. */
+- (void) refreshWindowPreviews
+{
+  NSArray *windows = [_windowPreviews allKeys];
+
+  for (NSNumber *key in windows)
+    [self cachePreviewForWindow:[key unsignedLongValue]];
+  [self captureActiveWindowPreview];
+}
+
 /* XGetImage cannot read an unmapped client. Retain a small snapshot while the
  * active window is visible, independently of the application's icon cache. */
 - (void) captureActiveWindowPreview
@@ -70,7 +81,7 @@
   NSImage *preview;
 
   if (!display || ![self wmStateForWindow:window state:&state] ||
-      state != NormalState ||
+      (state != NormalState && state != IconicState) ||
       [self windowIsGNUstepIconOrMiniWindow:window] ||
       [self windowIsRegisteredIconWindow:window]) return;
   preview = [self capturePreviewForWindow:window];

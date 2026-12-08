@@ -65,11 +65,13 @@ typedef enum
   NSMutableSet *_knownWindows;
   NSMutableDictionary *_windowPreviews;
   NSTimeInterval _lastPreviewTime;
+  NSTimeInterval _windowPreviewInterval;
   NSConnection *_iconConnection;
   NSMutableDictionary *_iconWindowsByProcessID;
   NSMutableDictionary *_iconImageDataByProcessID;
   NSMutableDictionary *_dockedWindowFrames;
   NSMutableSet *_dockAppWindows;
+  BOOL _refreshesWindowPreviews;
   BOOL _hidesMiniwindows;
   NSArray *_scanWindows;
   NSUInteger _scanWindowIndex;
@@ -83,6 +85,8 @@ typedef enum
 - (void) setDelegate: (id)delegate;
 - (BOOL) start;
 - (void) setDockPlacement: (DockPlacement)placement;
+- (void) setWindowPreviewInterval: (NSTimeInterval)interval;
+- (void) setRefreshesWindowPreviews: (BOOL)refreshes;
 - (void) setHidesMiniwindows: (BOOL)hidesMiniwindows;
 - (void) makeWindowSticky: (unsigned long)xWindow;
 

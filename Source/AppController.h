@@ -41,6 +41,7 @@
   ApplicationIconManager *_applicationIconManager;
   NSMutableArray *_items;
   NSArray *_minimizedItems;
+  NSDictionary *_minimizedPreviewSources;
   NSMutableSet *_launchedApplicationPaths;
   X11DockManager *_x11;
   NSTimer *_x11EventTimer;

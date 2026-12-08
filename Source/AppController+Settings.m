@@ -219,6 +219,32 @@
   [_preferences saveUsesIconManager:useIconManager];
 }
 
+- (NSTimeInterval) settingsControllerWindowPreviewInterval:
+    (SettingsController *)controller
+{
+  return [_preferences savedWindowPreviewInterval];
+}
+
+- (void) settingsController: (SettingsController *)controller
+ didChangeWindowPreviewInterval: (NSTimeInterval)interval
+{
+  [_preferences saveWindowPreviewInterval:interval];
+  [_x11 setWindowPreviewInterval:[_preferences savedWindowPreviewInterval]];
+}
+
+- (BOOL) settingsControllerRefreshesWindowPreviews:
+    (SettingsController *)controller
+{
+  return [_preferences savedRefreshesWindowPreviews];
+}
+
+- (void) settingsController: (SettingsController *)controller
+ didChangeRefreshesWindowPreviews: (BOOL)refreshes
+{
+  [_preferences saveRefreshesWindowPreviews:refreshes];
+  [_x11 setRefreshesWindowPreviews:refreshes];
+}
+
 - (BOOL) settingsControllerHidesMiniwindows: (SettingsController *)controller
 {
   return _hidesMiniwindows;

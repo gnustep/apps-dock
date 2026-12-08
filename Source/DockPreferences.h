@@ -74,6 +74,10 @@ enum
 /* nil inherits the global preference; NSNumber provides an app override. */
 - (NSNumber *) iconManagerOverrideForDomain: (NSString *)domain;
 - (void) setIconManagerOverride: (NSNumber *)value forDomain: (NSString *)domain;
+- (NSTimeInterval) savedWindowPreviewInterval;
+- (void) saveWindowPreviewInterval: (NSTimeInterval)interval;
+- (BOOL) savedRefreshesWindowPreviews;
+- (void) saveRefreshesWindowPreviews: (BOOL)refreshes;
 - (BOOL) savedHidesMiniwindows;
 - (void) saveHidesMiniwindows: (BOOL)hidesMiniwindows;
 - (CGFloat) savedDockScale;

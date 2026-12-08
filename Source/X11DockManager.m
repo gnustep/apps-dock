@@ -90,6 +90,8 @@ static int X11DockManagerHandleError(Display *display, XErrorEvent *event)
       _iconImageDataByProcessID = [NSMutableDictionary new];
       _dockedWindowFrames = [NSMutableDictionary new];
       _dockAppWindows = [NSMutableSet new];
+      _refreshesWindowPreviews = YES;
+      _windowPreviewInterval = 10.0;
       _hidesMiniwindows = YES;
     }
   return self;
@@ -133,6 +135,17 @@ static int X11DockManagerHandleError(Display *display, XErrorEvent *event)
 - (void) setDelegate: (id)delegate
 {
   _delegate = delegate;
+}
+
+- (void) setWindowPreviewInterval: (NSTimeInterval)interval
+{
+  if (!(interval >= 1.0)) interval = 1.0;
+  _windowPreviewInterval = MIN(interval, 60.0);
+}
+
+- (void) setRefreshesWindowPreviews: (BOOL)refreshes
+{
+  _refreshesWindowPreviews = refreshes;
 }
 
 - (void) setHidesMiniwindows: (BOOL)hidesMiniwindows

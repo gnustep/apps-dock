@@ -183,6 +183,21 @@ didChangeSingleClickLaunchesApplications:[(NSButton *)sender state] == NSOnState
   [self updateControls];
 }
 
+- (void) windowPreviewIntervalChanged: (id)sender
+{
+  NSTimeInterval interval = (NSInteger)([sender doubleValue] + 0.5);
+
+  [_delegate settingsController:self didChangeWindowPreviewInterval:interval];
+  [self updateControls];
+}
+
+- (void) refreshWindowPreviewsChanged: (id)sender
+{
+  [_delegate settingsController:self
+    didChangeRefreshesWindowPreviews:[(NSButton *)sender state] == NSOnState];
+  [self updateControls];
+}
+
 - (void) hideMiniwindowsChanged: (id)sender
 {
   [_delegate settingsController:self

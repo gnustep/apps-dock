@@ -325,6 +325,33 @@
     [self valueLabelWithFrame:NSMakeRect(346, 30, 66, 20)];
   [appearanceView addSubview:_tooltipDelayValueLabel];
 
+  _refreshWindowPreviewsButton =
+    [self buttonWithTitle:@"Refresh window previews"
+                    frame:NSMakeRect(18, 342, 394, 24)
+               buttonType:NSSwitchButton
+                   action:@selector(refreshWindowPreviewsChanged:)];
+  [_refreshWindowPreviewsButton setToolTip:
+    @"Refresh readable windows. Unmapped windows keep their last snapshot."];
+  [behaviorView addSubview:_refreshWindowPreviewsButton];
+
+  label = [self labelWithTitle:@"Sample time"
+                         frame:NSMakeRect(18, 306, 110, 20)];
+  [behaviorView addSubview:label];
+  _windowPreviewIntervalSlider =
+    [[NSSlider alloc] initWithFrame:NSMakeRect(132, 304, 210, 24)];
+  [_windowPreviewIntervalSlider setMinValue:1.0];
+  [_windowPreviewIntervalSlider setMaxValue:60.0];
+  [_windowPreviewIntervalSlider setContinuous:YES];
+  [_windowPreviewIntervalSlider setTarget:self];
+  [_windowPreviewIntervalSlider
+    setAction:@selector(windowPreviewIntervalChanged:)];
+  [_windowPreviewIntervalSlider setToolTip:
+    @"Snapshot interval (1–60 s). Unmapped windows cannot be sampled."];
+  [behaviorView addSubview:_windowPreviewIntervalSlider];
+  _windowPreviewIntervalValueLabel =
+    [self valueLabelWithFrame:NSMakeRect(350, 306, 62, 20)];
+  [behaviorView addSubview:_windowPreviewIntervalValueLabel];
+
   _wiggleOnLaunchButton =
     [self buttonWithTitle:@"Bounce On Launch"
 		    frame:NSMakeRect(18, 264, 180, 24)

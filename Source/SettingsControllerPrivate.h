@@ -84,6 +84,8 @@ SettingsClampedWindowAlpha(CGFloat alpha)
 - (void) keepMissingApplicationsChanged: (id)sender;
 - (void) applicationIconManagerChanged: (id)sender;
 - (void) useIconManagerChanged: (id)sender;
+- (void) windowPreviewIntervalChanged: (id)sender;
+- (void) refreshWindowPreviewsChanged: (id)sender;
 - (void) hideMiniwindowsChanged: (id)sender;
 - (void) dockCellSizeChanged: (id)sender;
 - (void) runningIndicatorModeChanged: (id)sender;
