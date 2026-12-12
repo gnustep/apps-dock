@@ -61,14 +61,6 @@
 - (BOOL) settingsControllerUsesIconManager: (SettingsController *)controller;
 - (void) settingsController: (SettingsController *)controller
   didChangeUsesIconManager: (BOOL)useIconManager;
-- (NSTimeInterval) settingsControllerWindowPreviewInterval:
-    (SettingsController *)controller;
-- (void) settingsController: (SettingsController *)controller
- didChangeWindowPreviewInterval: (NSTimeInterval)interval;
-- (BOOL) settingsControllerRefreshesWindowPreviews:
-    (SettingsController *)controller;
-- (void) settingsController: (SettingsController *)controller
- didChangeRefreshesWindowPreviews: (BOOL)refreshes;
 - (BOOL) settingsControllerHidesMiniwindows: (SettingsController *)controller;
 - (BOOL) settingsControllerRecyclerHasContents: (SettingsController *)controller;
 - (NSArray *) settingsControllerDockItems: (SettingsController *)controller;
@@ -178,9 +170,6 @@ didChangeItemWigglesOnAttentionRequest: (BOOL)wiggles
   NSButton *_singleClickLaunchButton;
   NSButton *_useIconManagerButton;
   NSPopUpButton *_applicationIconManagerPopup;
-  NSButton *_refreshWindowPreviewsButton;
-  NSSlider *_windowPreviewIntervalSlider;
-  NSTextField *_windowPreviewIntervalValueLabel;
   NSButton *_hideMiniwindowsButton;
   NSButton *_keepMissingApplicationsButton;
   NSButton *_emptyRecyclerButton;

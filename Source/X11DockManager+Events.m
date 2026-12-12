@@ -214,10 +214,10 @@
     }
 
   now = [NSDate timeIntervalSinceReferenceDate];
-  if (_refreshesWindowPreviews && now - _lastPreviewTime >= _windowPreviewInterval)
+  if (now - _lastPreviewTime >= 0.5)
     {
       _lastPreviewTime = now;
-      [self refreshWindowPreviews];
+      [self captureActiveWindowPreview];
     }
   if (_scanPending && XPending(display) == 0 &&
       now - _lastEventScanTime >= X11DockManagerEventScanInterval)

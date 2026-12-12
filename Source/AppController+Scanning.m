@@ -26,19 +26,15 @@
 - (BOOL) updateMinimizedItems
 {
   NSMutableArray *items = [NSMutableArray array];
-  NSMutableDictionary *sources = [NSMutableDictionary dictionary];
   for (NSDictionary *info in [_x11 minimizedWindows])
     {
       unsigned long window = [[info objectForKey:@"window"] unsignedLongValue];
-      NSNumber *key = [NSNumber numberWithUnsignedLong:window];
       NSImage *preview = [_x11 previewForWindow:window];
       DockItem *entry = nil;
 
-      if (preview) [sources setObject:preview forKey:key];
       for (DockItem *old in _minimizedItems)
         if ([old xWindow] == window &&
-            [[old title] isEqual:[info objectForKey:@"title"]] &&
-            [_minimizedPreviewSources objectForKey:key] == preview)
+            [[old title] isEqual:[info objectForKey:@"title"]])
           { entry = old; break; }
       if (!entry)
         {
@@ -67,9 +63,6 @@
         }
       [items addObject:entry];
     }
-  /* Compare the source snapshot, not the badged image. A new snapshot must
-   * replace an existing entry even when its window and title are unchanged. */
-  ASSIGNCOPY(_minimizedPreviewSources, sources);
   if ([_minimizedItems isEqualToArray:items]) return NO;
   ASSIGNCOPY(_minimizedItems, items);
   return YES;

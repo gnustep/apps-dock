@@ -75,23 +75,6 @@ int main(void)
   view = [controller valueForKey:@"dockView"];
   settings = [[SettingsController alloc] initWithDelegate:controller];
   [settings showWindow:nil];
-  {
-    NSButton *refresh = [settings valueForKey:@"refreshWindowPreviewsButton"];
-    NSCAssert([refresh state] == NSOnState,
-              @"Preview refresh is enabled by default");
-    [refresh setState:NSOffState];
-    [settings refreshWindowPreviewsChanged:refresh];
-    NSCAssert(![preferences savedRefreshesWindowPreviews],
-              @"Disabling preview refresh saves the preference");
-    [settings closePanel:nil];
-    [settings showWindow:nil];
-    NSCAssert([refresh state] == NSOffState,
-              @"Reopening settings preserves static previews");
-    [refresh setState:NSOnState];
-    [settings refreshWindowPreviewsChanged:refresh];
-    NSCAssert([preferences savedRefreshesWindowPreviews],
-              @"Preview refresh can be enabled again");
-  }
   popup = [settings valueForKey:@"dockIconPopup"];
   NSCAssert([popup numberOfItems] == 7, @"All resources plus both cubes");
   for (i = 0; i < [[DockPreferences dockIconNames] count]; i++)

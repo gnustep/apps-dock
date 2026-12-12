@@ -594,37 +594,6 @@ static NSString *DockScaleDefaultsKey = @"DockScale";
   [defaults synchronize];
 }
 
-- (NSTimeInterval) savedWindowPreviewInterval
-{
-  NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-  NSTimeInterval interval;
-
-  if (![defaults objectForKey:@"DockWindowPreviewInterval"]) return 10.0;
-  interval = [defaults doubleForKey:@"DockWindowPreviewInterval"];
-  if (!(interval >= 1.0)) return 1.0;
-  return MIN(interval, 60.0);
-}
-
-- (void) saveWindowPreviewInterval: (NSTimeInterval)interval
-{
-  if (!(interval >= 1.0)) interval = 1.0;
-  [[NSUserDefaults standardUserDefaults] setDouble:MIN(interval, 60.0)
-                                          forKey:@"DockWindowPreviewInterval"];
-}
-
-- (BOOL) savedRefreshesWindowPreviews
-{
-  NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-  return [defaults objectForKey:@"DockRefreshesWindowPreviews"] == nil ||
-    [defaults boolForKey:@"DockRefreshesWindowPreviews"];
-}
-
-- (void) saveRefreshesWindowPreviews: (BOOL)refreshes
-{
-  [[NSUserDefaults standardUserDefaults] setBool:refreshes
-                                    forKey:@"DockRefreshesWindowPreviews"];
-}
-
 - (BOOL) savedHidesMiniwindows
 {
   NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];

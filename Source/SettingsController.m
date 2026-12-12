@@ -51,9 +51,6 @@
   DESTROY(_singleClickLaunchButton);
   DESTROY(_useIconManagerButton);
   DESTROY(_applicationIconManagerPopup);
-  DESTROY(_refreshWindowPreviewsButton);
-  DESTROY(_windowPreviewIntervalSlider);
-  DESTROY(_windowPreviewIntervalValueLabel);
   DESTROY(_hideMiniwindowsButton);
   DESTROY(_keepMissingApplicationsButton);
   DESTROY(_wiggleOnAttentionRequestButton);

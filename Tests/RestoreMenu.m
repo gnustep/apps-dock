@@ -6,16 +6,10 @@
 
 - (id) initWithDisplay: (Display *)display;
 - (void) makePreviewRefreshDue;
-- (void) agePreviewBy: (NSTimeInterval)age;
 
 @end
 
 @implementation RestoreManager
-
-- (void) agePreviewBy: (NSTimeInterval)age
-{
-  _lastPreviewTime = [NSDate timeIntervalSinceReferenceDate] - age;
-}
 
 - (void) makePreviewRefreshDue
 {
@@ -148,28 +142,6 @@ static void checkWindowPreviews(Display *display, RestoreManager *manager,
   NSCAssert(pixel[0] == 255 && pixel[3] == 255,
             @"Window content is fitted proportionally, not replaced by an app icon");
 
-  [manager setRefreshesWindowPreviews:NO];
-  [manager makePreviewRefreshDue];
-  [manager processPendingEvents];
-  NSCAssert([manager previewForWindow:window] == preview,
-            @"Disabling refresh preserves the cached image");
-  [manager setRefreshesWindowPreviews:YES];
-  [manager processPendingEvents];
-  NSCAssert([manager previewForWindow:window] != preview,
-            @"Re-enabling refresh resumes captures");
-  preview = [manager previewForWindow:window];
-  [manager setWindowPreviewInterval:60.0];
-  [manager agePreviewBy:5.0];
-  [manager processPendingEvents];
-  NSCAssert([manager previewForWindow:window] == preview,
-            @"Long interval preserves a recent snapshot");
-  [manager setWindowPreviewInterval:1.0];
-  [manager processPendingEvents];
-  NSCAssert([manager previewForWindow:window] != preview,
-            @"Shorter interval takes effect immediately");
-  [manager setWindowPreviewInterval:10.0];
-  preview = [manager previewForWindow:window];
-
   XChangeProperty(display, window, XInternAtom(display, "_NET_WM_ICON", False),
                   XA_CARDINAL, 32, PropModeReplace,
                   (unsigned char *)appIcon, 3);
@@ -216,9 +188,9 @@ static void checkWindowPreviews(Display *display, RestoreManager *manager,
 }
 
 /* Exercise the displayed entry, not just the manager's snapshot cache. */
-static void checkMinimizedPreviewRefresh(Display *display,
-                                        RestoreManager *manager,
-                                        RestoreController *controller)
+static void checkMinimizedSnapshot(Display *display,
+                                   RestoreManager *manager,
+                                   RestoreController *controller)
 {
   Window window = makeWindow(display, NormalState, 0);
   Atom stateAtom = XInternAtom(display, "WM_STATE", False);
@@ -247,14 +219,15 @@ static void checkMinimizedPreviewRefresh(Display *display,
   XSync(display, False);
   [manager makePreviewRefreshDue];
   [manager processPendingEvents];
-  NSCAssert([controller updateMinimizedItems],
-            @"New snapshot invalidates an existing minimized entry");
+  [manager cachePreviewForWindow:window];
+  NSCAssert(![controller updateMinimizedItems],
+            @"Minimized entries preserve their initial snapshot");
   after = [[[controller minimizedItems] objectAtIndex:0] icon];
-  NSCAssert(before != after, @"Displayed minimized icon changes");
+  NSCAssert(before == after, @"Displayed minimized icon stays unchanged");
   rep = [NSBitmapImageRep imageRepWithData:[after TIFFRepresentation]];
   [rep getPixel:pixel atX:24 y:24];
-  NSCAssert(pixel[0] == 0 && pixel[1] == 0 && pixel[2] == 0,
-            @"Dock icon contains the newly sampled pixels");
+  NSCAssert(pixel[0] == 255 && pixel[1] == 255 && pixel[2] == 255,
+            @"Dock icon retains the original pixels while minimized");
   RELEASE(before);
 
   XUnmapWindow(display, window);
@@ -396,7 +369,7 @@ int main(int argc, char **argv)
     }
   checkWindowPreviews(display, manager, controller);
   checkInactiveWindowPreview(display, manager, controller);
-  checkMinimizedPreviewRefresh(display, manager, controller);
+  checkMinimizedSnapshot(display, manager, controller);
   if (getenv("DOCK_TEST_PREVIEWS_ONLY"))
     {
       RELEASE(view);

@@ -93,9 +93,6 @@
 
   _x11 = [[X11DockManager alloc] initWithDockView:_dockView];
   [_x11 setDelegate:self];
-  [_x11 setWindowPreviewInterval:[_preferences savedWindowPreviewInterval]];
-  [_x11 setRefreshesWindowPreviews:
-    [_preferences savedRefreshesWindowPreviews]];
   [_x11 setHidesMiniwindows:_hidesMiniwindows];
   if ([_x11 start])
     {
@@ -129,7 +126,6 @@
   DESTROY(_backgroundColor);
   DESTROY(_items);
   DESTROY(_minimizedItems);
-  DESTROY(_minimizedPreviewSources);
   DEALLOC;
 }
 

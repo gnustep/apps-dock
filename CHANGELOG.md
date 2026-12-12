@@ -5,6 +5,12 @@ Changes from the first commit, `a83384c` (August 26, 2026), through
 The repository has no release tags; these entries describe development history,
 not numbered releases. Related commits on the same day are consolidated.
 
+## 2026-12-09
+
+- Restore the initial snapshot for minimized windows. Remove periodic
+  minimized-preview refreshing and its Behavior settings, retaining the small
+  application-icon badge.
+
 ## 2026-12-08
 
 - Refresh existing minimized dock entries when their source snapshot changes,

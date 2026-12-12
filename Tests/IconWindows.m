@@ -149,6 +149,42 @@ static void PumpEvents(void)
     }
 }
 
+/* Compare the exposed desktop on every frame, not only after landing. */
+static void AssertBounceBackground(Display *display, NSWindow *icon,
+                                   XImage *background, int left, int top)
+{
+  XWindowAttributes attributes;
+  int count, ordering;
+  XRectangle *shape;
+  XImage *frame;
+  int x, y, i;
+
+  XSync((Display *)[GSCurrentServer() serverDevice], False);
+  XGetWindowAttributes(display, (Window)[icon windowRef], &attributes);
+  shape = XShapeGetRectangles(display, (Window)[icon windowRef],
+                             ShapeBounding, &count, &ordering);
+  frame = XGetImage(display, DefaultRootWindow(display), left, top,
+                    background->width, background->height, AllPlanes, ZPixmap);
+  NSCAssert(frame != NULL, @"Capture the current bounce frame");
+  for (y = 0; y < background->height; y++)
+    for (x = 0; x < background->width; x++)
+      {
+        BOOL covered = NO;
+        int localX = left + x - attributes.x;
+        int localY = top + y - attributes.y;
+
+        for (i = 0; i < count; i++)
+          if (localX >= shape[i].x && localX < shape[i].x + shape[i].width &&
+              localY >= shape[i].y && localY < shape[i].y + shape[i].height)
+            covered = YES;
+        if (!covered)
+          NSCAssert(XGetPixel(frame, x, y) == XGetPixel(background, x, y),
+                    @"Each bounce frame restores pixels outside the icon");
+      }
+  XFree(shape);
+  XDestroyImage(frame);
+}
+
 @interface TestDockView : DockView
 {
   NSUInteger _iconRenderCount;
@@ -204,8 +240,20 @@ static void PumpEvents(void)
 
 int main(void)
 {
-  NSAutoreleasePool *pool = [NSAutoreleasePool new];
-  [NSApplication sharedApplication];
+  NSAutoreleasePool *pool = [[NSAutoreleasePool alloc] init];
+  NS_DURING
+    {
+      [NSApplication sharedApplication];
+    }
+  NS_HANDLER
+    {
+      NSLog(@"Icon window tests require an installed GUI backend: %@",
+            localException);
+      RELEASE(pool);
+      return 1;
+    }
+  NS_ENDHANDLER
+
   NSSetUncaughtExceptionHandler(NULL);
   NSWindow *dock = [[DockWindow alloc] initWithContentRect:NSMakeRect(100, 100, 280, 84)
     styleMask:NSBorderlessWindowMask backing:NSBackingStoreBuffered defer:NO];
@@ -399,18 +447,51 @@ int main(void)
   [view hideTooltip];
   [view setMagnifiesHoveredIcons:NO];
 
+  XTestFakeMotionEvent(display, DefaultScreen(display), 5, 5, CurrentTime);
+  XFlush(display);
+  PumpEvents();
+  NSWindow *desktopWindow = [[NSWindow alloc]
+    initWithContentRect:NSMakeRect(screenX - 32,
+      DisplayHeight(display, DefaultScreen(display)) - (screenY + 32), 64, 112)
+    styleMask:NSBorderlessWindowMask backing:NSBackingStoreBuffered defer:NO];
+  [desktopWindow setReleasedWhenClosed:NO];
+  [desktopWindow setBackgroundColor:[NSColor colorWithCalibratedRed:0.07
+    green:0.20 blue:0.34 alpha:1.0]];
+  [desktopWindow orderFront:nil];
+  [desktopWindow display];
+  XSync((Display *)[GSCurrentServer() serverDevice], False);
+  Window underlay = (Window)[desktopWindow windowRef];
+  XMapWindow(display, underlay);
+  XLowerWindow(display, RootAncestor(display, underlay));
+  XSync(display, False);
+  /* A client-drawn desktop has no server background and repaints on Expose.
+   * Deliberately defer those repaints throughout the animation. */
+  XSetWindowBackgroundPixmap(display, underlay, None);
+  [first orderOut:nil];
+  XSync((Display *)[GSCurrentServer() serverDevice], False);
+  XImage *bounceBackground = XGetImage(display, DefaultRootWindow(display),
+    screenX - 32, screenY - 80, 64, 112, AllPlanes, ZPixmap);
+  [first orderFront:nil];
+  [first display];
+
   NSRect rest = [first frame];
   NSRect other = [second frame];
   for (NSWindow *child in [dock childWindows]) [child displayIfNeeded];
   NSUInteger rendersBeforeBounce = [view iconRenderCount];
   [view startWiggleForItem:a];
-  for (NSUInteger tick = 1; tick <= 8; tick++)
+  for (NSUInteger tick = 1; tick <= 40; tick++)
     {
       [view advanceBounce:0.02 * tick];
       for (NSWindow *child in [dock childWindows]) [child displayIfNeeded];
+      AssertBounceBackground(display, first, bounceBackground,
+                             screenX - 32, screenY - 80);
     }
+  XDestroyImage(bounceBackground);
+  [desktopWindow close];
+  RELEASE(desktopWindow);
   NSCAssert([view iconRenderCount] == rendersBeforeBounce,
             @"Animation moves buffered windows without repainting icons");
+  [view startWiggleForItem:a];
   [view advanceBounce:0.275];
   XGetWindowAttributes(display, (Window)[first windowRef], &attributes);
   NSCAssert(attributes.y == DisplayHeight(display, DefaultScreen(display)) -
